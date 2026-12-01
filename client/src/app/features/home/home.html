@@ -6,17 +6,50 @@
     </p>
     <h1 class="display hero-title">Hey,<br /><span class="accent">{{ firstName() }}.</span></h1>
     <p class="hero-lede">
-      This is where your listening and your playing meet. The first tracks are still being pressed. Here's the running order.
+      This is where your listening and your playing meet. Start by plugging in Spotify, the rest of the record follows.
     </p>
   </section>
+
+  @if (notice(); as n) {
+    <p class="notice" [class.is-error]="n.isError" role="status">
+      <span class="mono">{{ n.isError ? 'Off key' : 'In tune' }}</span>{{ n.text }}
+      <button type="button" class="notice-close mono" (click)="notice.set(null)" aria-label="Dismiss">×</button>
+    </p>
+  }
 
   <section class="back-cover">
     <div class="tracklist">
       <h2 class="mono section-label">Tracklist <span>Side A</span></h2>
       <ol>
+        <li class="track--live">
+          <span class="track-no mono">01</span>
+          <span class="track-title">Connect Spotify</span>
+          @if (spotifyStatus.value(); as status) {
+            @if (status.connected) {
+              <span class="track-note">Connected as <b>{{ status.displayName ?? status.spotifyUserId }}</b></span>
+              <span class="track-state">
+                <span class="mono stamp-ok">Connected</span>
+                <button type="button" class="link-btn mono" (click)="disconnectSpotify()" [disabled]="busy()">Disconnect</button>
+              </span>
+            } @else if (!status.configured) {
+              <span class="track-note">Spotify isn't set up on this server yet</span>
+              <span class="track-state mono">Unavailable</span>
+            } @else {
+              <span class="track-note">Bring in what you actually listen to</span>
+              <span class="track-state">
+                <button type="button" class="btn btn--small" (click)="connectSpotify()" [disabled]="busy()">
+                  <span>{{ busy() ? 'Opening…' : 'Connect' }}</span><span class="arrow" aria-hidden="true">→</span>
+                </button>
+              </span>
+            }
+          } @else {
+            <span class="track-note">Checking your connection…</span>
+            <span class="track-state mono">…</span>
+          }
+        </li>
         @for (track of tracks; track track.title; let i = $index) {
           <li>
-            <span class="track-no mono">{{ i + 1 | number: '2.0-0' }}</span>
+            <span class="track-no mono">{{ i + 2 | number: '2.0-0' }}</span>
             <span class="track-title">{{ track.title }}</span>
             <span class="track-note">{{ track.note }}</span>
             <span class="track-state mono">Soon</span>

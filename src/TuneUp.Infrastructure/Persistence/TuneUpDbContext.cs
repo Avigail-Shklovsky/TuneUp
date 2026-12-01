@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TuneUp.Domain.Integrations;
 using TuneUp.Domain.Users;
 
 namespace TuneUp.Infrastructure.Persistence;
@@ -7,6 +8,7 @@ public class TuneUpDbContext(DbContextOptions<TuneUpDbContext> options) : DbCont
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<ExternalAccount> ExternalAccounts => Set<ExternalAccount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

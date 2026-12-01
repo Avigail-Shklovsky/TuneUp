@@ -39,12 +39,17 @@ references Spotify or the database directly.
 The development connection string (`src/TuneUp.Api/appsettings.Development.json`)
 points to a local SQL Server instance with Windows authentication and a database named `TuneUp`.
 
-The API signs login tokens (JWT) with a secret key that is **not** in the repository.
-Set one once per machine with user-secrets (any random string of 32+ characters):
+The API needs secrets that are **not** in the repository: the JWT signing key and the
+Spotify app credentials (from the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)).
+Set them once per machine with the setup script. It generates the JWT key, asks for the Spotify
+values (the secret is masked), stores everything in .NET user-secrets, and never prints values:
 
-```bash
-dotnet user-secrets set "Jwt:SigningKey" "<random 32+ char secret>" --project src/TuneUp.Api
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup-dev-secrets.ps1
 ```
+
+The Spotify app must have this redirect URI registered (Spotify rejects `localhost`; use the loopback IP):
+`http://127.0.0.1:5051/api/integrations/spotify/callback`
 
 Then:
 

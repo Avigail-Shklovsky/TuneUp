@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using TuneUp.Api.Auth;
+using TuneUp.Api.Integrations;
 using TuneUp.Application;
 using TuneUp.Infrastructure;
 
@@ -12,6 +13,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication();
+builder.Services.Configure<ClientOptions>(builder.Configuration.GetSection(ClientOptions.SectionName));
 
 var app = builder.Build();
 

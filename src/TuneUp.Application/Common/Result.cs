@@ -6,6 +6,9 @@ public enum ErrorType
     Unauthorized,
     NotFound,
     Conflict,
+
+    /// <summary>A dependency (e.g. an external service or its configuration) isn't available right now.</summary>
+    Unavailable,
 }
 
 public sealed record Error(ErrorType Type, string Code, string Message);
