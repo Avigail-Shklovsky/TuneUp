@@ -6,6 +6,7 @@ namespace TuneUp.Infrastructure.Persistence;
 public class TuneUpDbContext(DbContextOptions<TuneUpDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

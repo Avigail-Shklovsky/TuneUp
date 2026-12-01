@@ -20,5 +20,8 @@ public sealed class JwtOptions
     public string SigningKey { get; init; } = null!;
 
     [Range(1, 1440)]
-    public int AccessTokenLifetimeMinutes { get; init; } = 60;
+    public int AccessTokenLifetimeMinutes { get; init; } = 15;
+
+    [Range(1, 90)]
+    public int RefreshTokenLifetimeDays { get; init; } = 14;
 }

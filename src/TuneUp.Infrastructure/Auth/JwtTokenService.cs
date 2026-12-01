@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -38,6 +39,15 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider t
 
         return new AccessToken(_handler.CreateToken(descriptor), expiresAt);
     }
+
+    public TimeSpan RefreshTokenLifetime => TimeSpan.FromDays(_options.RefreshTokenLifetimeDays);
+
+    // 256 random bits: unguessable, so a fast hash (SHA-256) is enough to store it safely.
+    public string GenerateRefreshToken() =>
+        Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
+
+    public string HashRefreshToken(string refreshToken) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)));
 
     public static SymmetricSecurityKey CreateSigningKey(string signingKey) =>
         new(Encoding.UTF8.GetBytes(signingKey));

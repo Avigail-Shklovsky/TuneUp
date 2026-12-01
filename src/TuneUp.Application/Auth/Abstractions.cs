@@ -35,4 +35,27 @@ public sealed record AccessToken(string Token, DateTimeOffset ExpiresAt);
 public interface ITokenService
 {
     AccessToken CreateAccessToken(User user);
+
+    TimeSpan RefreshTokenLifetime { get; }
+
+    /// <summary>A new cryptographically random refresh token, to send to the client once.</summary>
+    string GenerateRefreshToken();
+
+    /// <summary>The value stored in the database. Deterministic, so a presented token can be looked up.</summary>
+    string HashRefreshToken(string refreshToken);
+}
+
+public interface IRefreshTokenRepository
+{
+    Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken cancellationToken = default);
+
+    Task<List<RefreshToken>> GetActiveByFamilyAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    void Add(RefreshToken token);
+
+    /// <summary>
+    /// Saves pending changes. Returns false if a token was changed by another request in the meantime
+    /// (e.g. the same refresh token used twice at once).
+    /// </summary>
+    Task<bool> TrySaveChangesAsync(CancellationToken cancellationToken = default);
 }

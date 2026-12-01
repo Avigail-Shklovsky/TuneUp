@@ -42,6 +42,33 @@ internal sealed class FakePasswordHasher : IPasswordHasher
 
 internal sealed class FakeTokenService : ITokenService
 {
+    private int _counter;
+
     public AccessToken CreateAccessToken(User user) =>
         new($"token-for:{user.Id}", DateTimeOffset.UnixEpoch.AddHours(1));
+
+    public TimeSpan RefreshTokenLifetime => TimeSpan.FromDays(14);
+
+    public string GenerateRefreshToken() => $"refresh-{++_counter}";
+
+    public string HashRefreshToken(string refreshToken) => $"hash:{refreshToken}";
+}
+
+internal sealed class InMemoryRefreshTokenRepository : IRefreshTokenRepository
+{
+    public List<RefreshToken> Tokens { get; } = [];
+
+    /// <summary>Simulates another request saving a change to the same token first.</summary>
+    public bool SimulateConcurrencyConflict { get; set; }
+
+    public Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Tokens.FirstOrDefault(t => t.TokenHash == tokenHash));
+
+    public Task<List<RefreshToken>> GetActiveByFamilyAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Tokens.Where(t => t.FamilyId == familyId && t.IsActive(now)).ToList());
+
+    public void Add(RefreshToken token) => Tokens.Add(token);
+
+    public Task<bool> TrySaveChangesAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(!SimulateConcurrencyConflict);
 }
