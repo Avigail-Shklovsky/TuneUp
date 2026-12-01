@@ -19,6 +19,7 @@ src/
   TuneUp.Infrastructure  EF Core, SQL Server, external integrations (Spotify). Depends on Application.
   TuneUp.Api             Controllers and HTTP pipeline. Composes everything.
 tests/
+  TuneUp.UnitTests         Business logic tests with in-memory fakes (no database).
   TuneUp.IntegrationTests  API tests against a real SQL Server test database.
 client/                  Angular app.
 ```
@@ -36,6 +37,15 @@ references Spotify or the database directly.
 
 The development connection string (`src/TuneUp.Api/appsettings.Development.json`)
 points to a local SQL Server instance with Windows authentication and a database named `TuneUp`.
+
+The API signs login tokens (JWT) with a secret key that is **not** in the repository.
+Set one once per machine with user-secrets (any random string of 32+ characters):
+
+```bash
+dotnet user-secrets set "Jwt:SigningKey" "<random 32+ char secret>" --project src/TuneUp.Api
+```
+
+Then:
 
 ```bash
 dotnet tool restore
@@ -63,8 +73,8 @@ to the API on port 5051 (`client/proxy.conf.json`), so the API must be running t
 dotnet test
 ```
 
-Integration tests (`tests/TuneUp.IntegrationTests`) boot the API in memory and use a
-separate `TuneUp_Tests` database, which is migrated before the tests and dropped after them.
+Integration tests (`tests/TuneUp.IntegrationTests`) boot the API in memory and use
+throwaway `TuneUp_Tests_xxxxxxxx` databases, which are migrated before the tests and dropped after them.
 Set `TUNEUP_TEST_CONNECTION` to point them at a different SQL Server.
 
 ### Adding a migration

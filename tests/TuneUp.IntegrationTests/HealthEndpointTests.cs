@@ -31,11 +31,8 @@ public class HealthEndpointTests(TuneUpApiFactory factory) : IClassFixture<TuneU
     {
         // Point the API at a port where nothing listens, so the database check must fail.
         await using var brokenFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-        {
-            builder.UseEnvironment("Testing");
-            builder.UseSetting("ConnectionStrings:TuneUp",
-                "Server=tcp:127.0.0.1,1;Database=TuneUp_Unreachable;User Id=x;Password=x;Connect Timeout=2;TrustServerCertificate=True");
-        });
+            TuneUpApiFactory.ApplyTestSettings(builder,
+                "Server=tcp:127.0.0.1,1;Database=TuneUp_Unreachable;User Id=x;Password=x;Connect Timeout=2;TrustServerCertificate=True"));
         var client = brokenFactory.CreateClient();
 
         var response = await client.GetAsync("/api/health");

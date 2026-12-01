@@ -1,11 +1,17 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using TuneUp.Api.Auth;
+using TuneUp.Application;
 using TuneUp.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddJwtAuthentication();
 
 var app = builder.Build();
 
@@ -16,6 +22,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

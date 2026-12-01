@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using TuneUp.Domain.Users;
 
 namespace TuneUp.Infrastructure.Persistence;
 
 public class TuneUpDbContext(DbContextOptions<TuneUpDbContext> options) : DbContext(options)
 {
+    public DbSet<User> Users => Set<User>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

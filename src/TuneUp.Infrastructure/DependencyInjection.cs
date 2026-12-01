@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TuneUp.Application.Auth;
+using TuneUp.Infrastructure.Auth;
 using TuneUp.Infrastructure.Persistence;
+using TuneUp.Infrastructure.Persistence.Repositories;
 
 namespace TuneUp.Infrastructure;
 
@@ -17,6 +20,15 @@ public static class DependencyInjection
 
         services.AddHealthChecks()
             .AddDbContextCheck<TuneUpDbContext>("database");
+
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
 
         return services;
     }

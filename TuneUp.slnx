@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TuneUp.IntegrationTests/TuneUp.IntegrationTests.csproj" />
+    <Project Path="tests/TuneUp.UnitTests/TuneUp.UnitTests.csproj" />
   </Folder>
 </Solution>
