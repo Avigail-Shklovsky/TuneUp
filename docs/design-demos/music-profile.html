@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demo · Music profile · TuneUp</title>
+<link rel="stylesheet" href="sleeve.css" />
+<style>
+  .personality { font-size: clamp(1.6rem, 2.6vw, 2.3rem); font-stretch: 80%; font-weight: 600; line-height: 1.15; max-width: 38ch; margin: 1.75rem 0 0; }
+  .personality mark { background: none; color: var(--signal); }
+  .source { margin-top: 1rem; }
+
+  .artist { grid-template-columns: 2.5rem 3.25rem minmax(0, 1fr) auto; }
+  .artist .cover { width: 3.25rem; }
+  .share { font-family: var(--font-mono); font-size: 0.85rem; }
+
+  .genre { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; gap: 0.25rem 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+  .genre-name { font-weight: 600; font-stretch: 85%; }
+  .genre-bar { grid-column: 1 / -1; height: 10px; background: var(--rule); }
+  .genre-bar i { display: block; height: 100%; background: var(--ink); }
+  .genre:first-child .genre-bar i { background: var(--signal); }
+  .genre .mono { text-align: right; color: var(--ink-muted); }
+
+  .fingerprint { padding-top: clamp(2rem, 4vw, 3rem); }
+  .feature { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 3.5rem; align-items: center; gap: 1.5rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+  .feature-name { font-weight: 700; font-stretch: 75%; font-size: 1.15rem; text-transform: uppercase; }
+  .ticks { position: relative; display: flex; justify-content: space-between; height: 22px; align-items: flex-end; }
+  .ticks i { width: 1px; height: 8px; background: var(--ink-muted); }
+  .ticks i:nth-child(5n + 1) { height: 14px; background: var(--ink); }
+  .ticks .marker { position: absolute; bottom: -4px; width: 3px; height: 30px; background: var(--signal); transform: translateX(-50%); }
+  .ticks .marker::after { content: attr(data-v); position: absolute; top: -1.3rem; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.7rem; color: var(--signal); }
+  .feature .mono { text-align: right; }
+  .scale-ends { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 3.5rem; gap: 1.5rem; margin-top: 0.5rem; }
+  .scale-ends div { display: flex; justify-content: space-between; }
+
+  .shift { margin-top: 2rem; padding: 1rem 1.25rem; border-left: 3px solid var(--signal); background: color-mix(in srgb, var(--signal) 7%, transparent); max-width: 40rem; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a href="#" class="brand display">TuneUp</a>
+  <nav class="nav mono">
+    <a href="music-profile.html" class="on">Your sound</a>
+    <a href="songs.html">Songs to learn</a>
+    <a href="practice.html">Practice</a>
+    <a href="bass-profile.html">Bass profile</a>
+  </nav>
+  <div class="session"><span class="mono muted">Session</span><span class="session-name">Demo Bassist</span><button class="signout mono">Sign out ↗</button></div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <p class="meta mono"><span>TU–002 · Your sound</span><span>From 50 top tracks · Synced 2 h ago</span></p>
+    <h1 class="display page-title">Your<br /><span class="accent">sound.</span></h1>
+    <p class="personality">
+      You lean <mark>alternative and hard rock</mark>: high energy, bass lines that lead rather than follow, and vocals that mean it.
+    </p>
+    <p class="source mono muted">Written from your listening data · Not a horoscope</p>
+  </section>
+
+  <section class="grid-2">
+    <div>
+      <h2 class="section-label mono"><span>Heavy rotation</span><span>Top artists · 6 months</span></h2>
+      <ol class="rows">
+        <li class="row artist"><span class="no mono">01</span><span class="cover" style="--c1:#15130f;--c2:#1f3bff;--i:18%"></span><div><div class="row-title">Muse</div><div class="row-sub">Alternative rock · Space rock</div></div><span class="share">18%</span></li>
+        <li class="row artist"><span class="no mono">02</span><span class="cover" style="--c1:#c7321c;--c2:#efe9dd;--i:30%;--r:0"></span><div><div class="row-title">Red Hot Chili Peppers</div><div class="row-sub">Funk rock · Alternative</div></div><span class="share">14%</span></li>
+        <li class="row artist"><span class="no mono">03</span><span class="cover" style="--c1:#efe9dd;--c2:#15130f;--i:10%;--t:40%"></span><div><div class="row-title">Royal Blood</div><div class="row-sub">Hard rock · Garage</div></div><span class="share">11%</span></li>
+        <li class="row artist"><span class="no mono">04</span><span class="cover" style="--c1:#1f3bff;--c2:#15130f;--r:0;--i:35%"></span><div><div class="row-title">Arctic Monkeys</div><div class="row-sub">Indie rock</div></div><span class="share">9%</span></li>
+        <li class="row artist"><span class="no mono">05</span><span class="cover" style="--c1:#6b6458;--c2:#c7321c;--i:25%"></span><div><div class="row-title">Radiohead</div><div class="row-sub">Alternative · Art rock</div></div><span class="share">7%</span></li>
+      </ol>
+    </div>
+
+    <div>
+      <h2 class="section-label mono"><span>The mix</span><span>Genres</span></h2>
+      <div class="genre"><span class="genre-name">Alternative rock</span><span class="mono">34%</span><span class="genre-bar"><i style="width:34%"></i></span></div>
+      <div class="genre"><span class="genre-name">Hard rock</span><span class="mono">22%</span><span class="genre-bar"><i style="width:22%"></i></span></div>
+      <div class="genre"><span class="genre-name">Funk rock</span><span class="mono">14%</span><span class="genre-bar"><i style="width:14%"></i></span></div>
+      <div class="genre"><span class="genre-name">Indie</span><span class="mono">12%</span><span class="genre-bar"><i style="width:12%"></i></span></div>
+      <div class="genre"><span class="genre-name">Progressive</span><span class="mono">8%</span><span class="genre-bar"><i style="width:8%"></i></span></div>
+      <div class="genre"><span class="genre-name">Everything else</span><span class="mono">10%</span><span class="genre-bar"><i style="width:10%"></i></span></div>
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <div class="stat"><div class="display stat-num">6.8</div><div class="stat-cap mono">Diversity · out of 10</div></div>
+    <div class="stat"><div class="display stat-num">128</div><div class="stat-cap mono">Average BPM</div></div>
+    <div class="stat"><div class="display stat-num">37</div><div class="stat-cap mono">Artists in rotation</div></div>
+  </section>
+
+  <section class="fingerprint">
+    <h2 class="section-label mono"><span>Audio fingerprint</span><span>Average of your top tracks</span></h2>
+    <div class="feature"><span class="feature-name">Energy</span><div class="ticks" id="t-energy"></div><span class="mono">0.82</span></div>
+    <div class="feature"><span class="feature-name">Danceability</span><div class="ticks" id="t-dance"></div><span class="mono">0.54</span></div>
+    <div class="feature"><span class="feature-name">Valence</span><div class="ticks" id="t-valence"></div><span class="mono">0.41</span></div>
+    <div class="feature"><span class="feature-name">Acousticness</span><div class="ticks" id="t-acoustic"></div><span class="mono">0.12</span></div>
+    <div class="feature"><span class="feature-name">Instrumental</span><div class="ticks" id="t-instr"></div><span class="mono">0.08</span></div>
+    <div class="scale-ends mono muted"><span></span><div><span>Low</span><span>High</span></div><span></span></div>
+
+    <p class="shift"><span class="mono accent">Taste shift</span><br />Since last month you went <b>12% heavier</b> and a little less danceable. Royal Blood is new in your top five.</p>
+  </section>
+</main>
+
+<span class="demo-tag mono">Demo · sample data</span>
+
+<script>
+  // Draw a 41-tick scale for each feature and drop a marker at its value.
+  const values = { 't-energy': 0.82, 't-dance': 0.54, 't-valence': 0.41, 't-acoustic': 0.12, 't-instr': 0.08 };
+  for (const [id, v] of Object.entries(values)) {
+    const el = document.getElementById(id);
+    for (let i = 0; i <= 40; i++) el.appendChild(document.createElement('i'));
+    const marker = document.createElement('span');
+    marker.className = 'marker';
+    marker.style.left = `${v * 100}%`;
+    el.appendChild(marker);
+  }
+</script>
+</body>
+</html>

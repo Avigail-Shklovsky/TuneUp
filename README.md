@@ -22,6 +22,7 @@ tests/
   TuneUp.UnitTests         Business logic tests with in-memory fakes (no database).
   TuneUp.IntegrationTests  API tests against a real SQL Server test database.
 client/                  Angular app.
+docs/design-demos/       Static mockups of upcoming screens (open index.html in a browser).
 ```
 
 Dependencies point inward: the recommendation logic in `Application` never

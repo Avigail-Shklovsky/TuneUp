@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demo · Bass profile · TuneUp</title>
+<link rel="stylesheet" href="sleeve.css" />
+<style>
+  .step-head { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; align-items: baseline; margin: clamp(2.5rem, 5vw, 4rem) 0 1.25rem; }
+  .step-no { color: var(--signal); }
+  .step-head h2 { margin: 0; font-size: clamp(2rem, 4vw, 3.25rem); }
+  .step-head p { grid-column: 2; margin: 0.4rem 0 0; color: var(--ink-muted); }
+
+  /* Level: three huge words, pick one */
+  .levels { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .level { all: unset; cursor: pointer; padding: 1.5rem 1.25rem 1.25rem; border-right: 1px solid var(--rule); transition: background .15s; }
+  .level:last-child { border-right: none; }
+  .level:hover { background: var(--paper-raised); }
+  .level .display { display: block; font-size: clamp(2.25rem, 4.5vw, 4rem); color: var(--ink-muted); transition: color .15s; }
+  .level .mono { display: block; margin-top: 0.75rem; color: var(--ink-muted); }
+  .level .desc { display: block; margin-top: 0.4rem; font-size: 0.95rem; color: var(--ink-muted); max-width: 26ch; }
+  .level[aria-pressed='true'] { background: var(--ink); }
+  .level[aria-pressed='true'] .display { color: var(--paper); }
+  .level[aria-pressed='true'] .mono { color: var(--signal); }
+  .level[aria-pressed='true'] .desc { color: color-mix(in srgb, var(--paper) 70%, transparent); }
+
+  /* Techniques: a fretboard. Rows are techniques, the three "frets" are proficiency. */
+  .board { border: 2px solid var(--ink); }
+  .board-head, .tech { display: grid; grid-template-columns: minmax(12rem, 1.3fr) repeat(3, minmax(0, 1fr)); }
+  .board-head { border-bottom: 2px solid var(--ink); background: var(--paper-raised); }
+  .board-head span { padding: 0.7rem 1rem; border-left: 3px double var(--ink); color: var(--ink-muted); }
+  .board-head span:first-child { border-left: none; }
+  /* No row dividers: the strings themselves separate the rows. */
+  .tech { position: relative; }
+  .tech-name { padding: 0.85rem 1rem; font-weight: 700; font-stretch: 75%; font-size: 1.15rem; text-transform: uppercase; }
+  .fret { all: unset; cursor: pointer; position: relative; border-left: 3px double var(--ink); display: grid; place-items: center; }
+  /* the string running through every row */
+  .fret::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--gauge, 2px); background: var(--ink); opacity: 0.85; }
+  .dot { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; transition: transform .12s, background .12s; }
+  .fret:hover .dot { border-color: var(--ink); background: var(--paper); }
+  .fret.on .dot { background: var(--ink); border-color: var(--ink); transform: scale(1.1); }
+  .fret.on.goal .dot { background: var(--signal); border-color: var(--signal); }
+  .legend { display: flex; gap: 1.5rem; margin-top: 0.85rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+  .legend i.goal { background: var(--signal); }
+
+  /* Goals: toggle chips */
+  .goals { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .goal-chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1.1rem; border: 1px solid var(--ink); font-weight: 600; font-stretch: 85%; font-size: 1.05rem; transition: background .12s, color .12s; }
+  .goal-chip .mono { color: var(--ink-muted); }
+  .goal-chip[aria-pressed='true'] { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+  .goal-chip[aria-pressed='true'] .mono { color: var(--on-signal); }
+
+  .save-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.25rem; border-top: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a href="#" class="brand display">TuneUp</a>
+  <nav class="nav mono">
+    <a href="music-profile.html">Your sound</a>
+    <a href="songs.html">Songs to learn</a>
+    <a href="practice.html">Practice</a>
+    <a href="bass-profile.html" class="on">Bass profile</a>
+  </nav>
+  <div class="session"><span class="mono muted">Session</span><span class="session-name">Demo Bassist</span><button class="signout mono">Sign out ↗</button></div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <p class="meta mono"><span>TU–003 · Bass profile</span><span>Last updated 3 days ago</span></p>
+    <h1 class="display page-title">How you<br /><span class="accent">play.</span></h1>
+    <p class="lede">Tell us where your hands are at. We use this to pick songs you can actually get through, plus a few that stretch you.</p>
+  </section>
+
+  <div class="step-head"><span class="mono step-no">01</span><h2 class="display">Your level</h2></div>
+  <div class="levels" role="group" aria-label="Skill level">
+    <button class="level" aria-pressed="false"><span class="display">Beginner</span><span class="mono">0–1 years</span><span class="desc">Root notes, simple rhythms, getting the fingers to cooperate.</span></button>
+    <button class="level" aria-pressed="true"><span class="display">Intermediate</span><span class="mono">1–4 years</span><span class="desc">Comfortable with grooves, working on speed and feel.</span></button>
+    <button class="level" aria-pressed="false"><span class="display">Advanced</span><span class="mono">4+ years</span><span class="desc">Slap, fast runs, odd meters. Bring it on.</span></button>
+  </div>
+
+  <div class="step-head"><span class="mono step-no">02</span><h2 class="display">Techniques</h2><p>Click a fret to mark it. Anything on "Want to learn" becomes a goal.</p></div>
+  <div class="board">
+    <div class="board-head mono"><span>Technique</span><span>Want to learn</span><span>Getting there</span><span>Got it</span></div>
+    <div id="techs"></div>
+  </div>
+  <div class="legend mono muted"><span><i></i>Your level</span><span><i class="goal"></i>Goal</span></div>
+
+  <div class="step-head"><span class="mono step-no">03</span><h2 class="display">Practice goals</h2><p>Pick up to three. Recommendations lean toward these.</p></div>
+  <div class="goals" role="group" aria-label="Practice goals">
+    <button class="goal-chip" aria-pressed="true"><span class="mono">01</span>Lock in with the drums</button>
+    <button class="goal-chip" aria-pressed="false"><span class="mono">02</span>Play faster</button>
+    <button class="goal-chip" aria-pressed="true"><span class="mono">03</span>Cleaner string crossing</button>
+    <button class="goal-chip" aria-pressed="false"><span class="mono">04</span>Stronger fretting hand</button>
+    <button class="goal-chip" aria-pressed="false"><span class="mono">05</span>Better plucking technique</button>
+    <button class="goal-chip" aria-pressed="false"><span class="mono">06</span>Complex lines</button>
+  </div>
+
+  <div class="save-bar">
+    <span class="mono muted">Changes apply to your next recommendations</span>
+    <button class="btn">Save profile <span aria-hidden="true">→</span></button>
+  </div>
+</main>
+
+<span class="demo-tag mono">Demo · sample data</span>
+
+<script>
+  // Rows: [technique, string gauge, selected column (0 = want to learn, 1 = getting there, 2 = got it)]
+  const techniques = [
+    ['Fingerstyle', 1, 2], ['Pick', 1, 2], ['Muting', 1.5, 1], ['String crossing', 1.5, 0],
+    ['Slides', 2, 2], ['Hammer-ons', 2, 1], ['Pull-offs', 2.5, 1], ['Slap', 3, 0], ['Chords', 3, 0],
+  ];
+  const host = document.getElementById('techs');
+  techniques.forEach(([name, gauge, level]) => {
+    const row = document.createElement('div');
+    row.className = 'tech';
+    row.innerHTML = `<span class="tech-name">${name}</span>` +
+      [0, 1, 2].map((i) => `<button class="fret" style="--gauge:${gauge}px" aria-label="${name}: ${['want to learn', 'getting there', 'got it'][i]}"><span class="dot"></span></button>`).join('');
+    const frets = row.querySelectorAll('.fret');
+    const select = (i) => frets.forEach((f, j) => { f.classList.toggle('on', j === i); f.classList.toggle('goal', j === i && i === 0); });
+    frets.forEach((f, i) => f.addEventListener('click', () => select(i)));
+    select(level);
+    host.appendChild(row);
+  });
+
+  document.querySelectorAll('.level').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.level').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  }));
+  document.querySelectorAll('.goal-chip').forEach((chip) => chip.addEventListener('click', () => {
+    chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+  }));
+</script>
+</body>
+</html>

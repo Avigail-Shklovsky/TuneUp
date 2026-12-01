@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demo · Songs to learn · TuneUp</title>
+<link rel="stylesheet" href="sleeve.css" />
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  .chip { all: unset; cursor: pointer; padding: 0.45rem 0.8rem; border: 1px solid var(--ink); }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+
+  /* Featured pick: a big sleeve */
+  .feature { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 4vw, 4rem); padding: clamp(2rem, 4vw, 3rem) 0; border-bottom: 2px solid var(--ink); }
+  .feature .cover { border: 2px solid var(--ink); }
+  .feature-body { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+  .feature-title { font-size: clamp(3rem, 6vw, 5.5rem); }
+  .artist { font-size: 1.35rem; font-stretch: 85%; font-weight: 600; margin: 0.5rem 0 0; }
+  .why { font-size: 1.15rem; max-width: 42ch; margin: 0; }
+  .why b { color: var(--signal); }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
+  .facts div { padding: 0.75rem 0.75rem 0 0; }
+  .facts .v { font-size: 1.6rem; font-weight: 800; font-stretch: 70%; }
+  .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+  /* Difficulty: five fret markers */
+  .diff { display: inline-flex; gap: 4px; vertical-align: middle; }
+  .diff i { width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; }
+  .diff i.on { background: var(--ink); }
+  .diff.stretch i.on { background: var(--signal); border-color: var(--signal); }
+
+  .tab-snip { font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; white-space: pre; margin: 0; padding: 1rem 1.25rem; background: var(--paper-raised); border-left: 3px solid var(--ink); overflow-x: auto; }
+
+  /* List of more songs */
+  .song { display: grid; grid-template-columns: 2.5rem 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) 7rem auto; align-items: center; gap: 1.25rem; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+  .song .cover { width: 4.5rem; }
+  .song .row-title { font-size: 1.45rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .song .why-short { font-size: 0.95rem; color: var(--ink-muted); }
+  .add { all: unset; cursor: pointer; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--ink); font-size: 1.25rem; transition: background .12s, color .12s; }
+  .add:hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+  .add.added { background: var(--ink); color: var(--paper); }
+  @media (max-width: 900px) { .feature { grid-template-columns: 1fr; } .song { grid-template-columns: 2rem 3.5rem 1fr auto; } .song .why-short, .song .diff-col { display: none; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a href="#" class="brand display">TuneUp</a>
+  <nav class="nav mono">
+    <a href="music-profile.html">Your sound</a>
+    <a href="songs.html" class="on">Songs to learn</a>
+    <a href="practice.html">Practice</a>
+    <a href="bass-profile.html">Bass profile</a>
+  </nav>
+  <div class="session"><span class="mono muted">Session</span><span class="session-name">Demo Bassist</span><button class="signout mono">Sign out ↗</button></div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <p class="meta mono"><span>TU–004 · Songs to learn</span><span>Intermediate · Goals: groove, string crossing</span></p>
+    <h1 class="display page-title">Play what<br />you <span class="accent">love.</span></h1>
+    <p class="lede">Picked from your listening, filtered by what your hands can do, ordered by what you said you want to work on.</p>
+    <div class="filters mono" role="group" aria-label="Filter">
+      <button class="chip" aria-pressed="true">All picks</button>
+      <button class="chip" aria-pressed="false">Matches my goals</button>
+      <button class="chip" aria-pressed="false">Comfort zone</button>
+      <button class="chip" aria-pressed="false">Stretch</button>
+      <button class="chip" aria-pressed="false">Under 100 BPM</button>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="cover" style="--c1:#1f3bff;--c2:#15130f;--i:16%;--c3:#efe9dd;--t:48%;--h:4%"></div>
+    <div class="feature-body">
+      <div>
+        <p class="mono accent">Pick of the week · 96% match</p>
+        <h2 class="display feature-title">Come Together</h2>
+        <p class="artist">The Beatles</p>
+      </div>
+      <p class="why">
+        It's in your <b>classic-rock</b> listening, the groove sits right behind the beat, which is exactly the
+        <b>lock in with the drums</b> goal you set, and the slides are a technique you already have.
+      </p>
+      <div>
+        <pre class="tab-snip" aria-label="Placeholder tab">G|----------------------------|
+D|----------------------------|
+A|-----------5-7-5------------|
+E|-7-7-7-5-7-------7-5-5-3----|</pre>
+        <p class="mono muted" style="margin:.5rem 0 0">Placeholder tab · real tabs will come from a licensed source</p>
+      </div>
+      <div class="facts">
+        <div><div class="mono muted">Difficulty</div><div class="v"><span class="diff"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div>
+        <div><div class="mono muted">Tempo</div><div class="v">82 BPM</div></div>
+        <div><div class="mono muted">Key</div><div class="v">D min</div></div>
+        <div><div class="mono muted">Works on</div><div class="v">Groove</div></div>
+      </div>
+      <div class="actions">
+        <button class="btn">Add to practice <span aria-hidden="true">+</span></button>
+        <a class="btn ghost" href="#">Listen on Spotify <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top: clamp(2rem, 4vw, 3rem)">
+    <h2 class="section-label mono"><span>More picks</span><span>Ranked by match</span></h2>
+
+    <div class="song"><span class="mono muted">02</span><span class="cover" style="--c1:#c7321c;--c2:#15130f;--i:28%"></span>
+      <div><div class="row-title">Another One Bites the Dust</div><div class="row-sub">Queen</div></div>
+      <div class="why-short">A single repeating line: perfect to tighten timing.</div>
+      <div class="diff-col"><span class="diff"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><div class="tags" style="margin-top:.4rem"><span class="stamp mono">Muting</span></div></div>
+      <button class="add" aria-label="Add to practice">+</button></div>
+
+    <div class="song"><span class="mono muted">03</span><span class="cover" style="--c1:#15130f;--c2:#c7321c;--r:0;--i:30%"></span>
+      <div><div class="row-title">Can't Stop</div><div class="row-sub">Red Hot Chili Peppers</div></div>
+      <div class="why-short">Your #2 artist. Lots of string crossing at a friendly tempo.</div>
+      <div class="diff-col"><span class="diff"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><div class="tags" style="margin-top:.4rem"><span class="stamp mono signal">String crossing</span></div></div>
+      <button class="add added" aria-label="Added to practice">✓</button></div>
+
+    <div class="song"><span class="mono muted">04</span><span class="cover" style="--c1:#efe9dd;--c2:#1f3bff;--i:20%;--c3:#15130f"></span>
+      <div><div class="row-title">Money</div><div class="row-sub">Pink Floyd</div></div>
+      <div class="why-short">7/4 time. Weird at first, then it clicks.</div>
+      <div class="diff-col"><span class="diff"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><div class="tags" style="margin-top:.4rem"><span class="stamp mono">Odd meter</span></div></div>
+      <button class="add" aria-label="Add to practice">+</button></div>
+
+    <div class="song"><span class="mono muted">05</span><span class="cover" style="--c1:#1f3bff;--c2:#efe9dd;--i:38%;--r:0"></span>
+      <div><div class="row-title">Hysteria</div><div class="row-sub">Muse</div></div>
+      <div class="why-short">Your #1 artist, and a real stretch: fast sixteenths with a pick.</div>
+      <div class="diff-col"><span class="diff stretch"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><div class="tags" style="margin-top:.4rem"><span class="stamp mono signal">Stretch</span></div></div>
+      <button class="add" aria-label="Add to practice">+</button></div>
+  </section>
+</main>
+
+<span class="demo-tag mono">Demo · sample data</span>
+
+<script>
+  document.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  }));
+  document.querySelectorAll('.add').forEach((btn) => btn.addEventListener('click', () => {
+    const added = btn.classList.toggle('added');
+    btn.textContent = added ? '✓' : '+';
+  }));
+</script>
+</body>
+</html>
