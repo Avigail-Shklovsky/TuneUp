@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { AuthService } from '../../core/auth/auth.service';
 import { HealthService } from '../../core/health/health.service';
 
 @Component({
@@ -9,5 +10,6 @@ import { HealthService } from '../../core/health/health.service';
   styleUrl: './home.scss',
 })
 export class Home {
+  protected readonly user = inject(AuthService).user;
   protected readonly health = inject(HealthService).createHealthResource();
 }

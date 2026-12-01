@@ -1,1 +1,11 @@
+@if (auth.user(); as user) {
+  <header class="app-header">
+    <a routerLink="/" class="brand">TuneUp</a>
+    <div class="user-menu">
+      <span class="user-name">{{ user.displayName }}</span>
+      <button type="button" class="secondary" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+}
+
 <router-outlet />
