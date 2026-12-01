@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TuneUp.Api/TuneUp.Api.csproj" />
+    <Project Path="src/TuneUp.Application/TuneUp.Application.csproj" />
+    <Project Path="src/TuneUp.Domain/TuneUp.Domain.csproj" />
+    <Project Path="src/TuneUp.Infrastructure/TuneUp.Infrastructure.csproj" />
+  </Folder>
+</Solution>
