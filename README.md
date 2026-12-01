@@ -18,6 +18,9 @@ src/
   TuneUp.Application     Business logic, services, DTOs. Depends on Domain.
   TuneUp.Infrastructure  EF Core, SQL Server, external integrations (Spotify). Depends on Application.
   TuneUp.Api             Controllers and HTTP pipeline. Composes everything.
+tests/
+  TuneUp.IntegrationTests  API tests against a real SQL Server test database.
+client/                  Angular app.
 ```
 
 Dependencies point inward: the recommendation logic in `Application` never
@@ -54,6 +57,16 @@ npm start
 Open `http://localhost:4200`. During development, requests to `/api` are proxied
 to the API on port 5051 (`client/proxy.conf.json`), so the API must be running too.
 
+### Tests
+
+```bash
+dotnet test
+```
+
+Integration tests (`tests/TuneUp.IntegrationTests`) boot the API in memory and use a
+separate `TuneUp_Tests` database, which is migrated before the tests and dropped after them.
+Set `TUNEUP_TEST_CONNECTION` to point them at a different SQL Server.
+
 ### Adding a migration
 
 ```bash
@@ -62,8 +75,8 @@ dotnet ef migrations add <Name> --project src/TuneUp.Infrastructure --startup-pr
 
 ## Roadmap
 
-1. Project foundation  <- in progress
-2. Users & authentication
+1. Project foundation  <- done
+2. Users & authentication  <- next
 3. Spotify integration
 4. Music profile
 5. Music discovery
