@@ -1,89 +1,174 @@
-.auth-page {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: 1.5rem;
+// Shared by the Login and Register forms (inside app-auth-layout's panel).
+
+.form-head {
+  margin-bottom: 2.5rem;
 }
 
-.auth-card {
-  width: 100%;
-  max-width: 24rem;
-  padding: 2rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
+.eyebrow {
+  margin: 0 0 1rem;
+  color: var(--signal);
 }
 
-h1 {
+.title {
   margin: 0;
-  font-size: 1.5rem;
-}
-
-.auth-subtitle {
-  margin: 0.25rem 0 1.5rem;
-  color: var(--text-muted);
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
 }
 
 form {
   display: flex;
   flex-direction: column;
+  gap: 1.75rem;
+  max-width: 26rem;
 }
 
-label {
-  margin-top: 0.75rem;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-  font-size: 0.9rem;
+// ---- A form field is a bass string ----
+// The label carries the string name (G D A E), the line under the input is the string itself:
+// thicker for lower strings, and it "plucks" (vibrates) when the field gets focus.
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
-input {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  font: inherit;
-  background: var(--bg);
-  color: var(--text);
+.field-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--ink-muted);
 
+  b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+}
+
+.field input {
+  width: 100%;
+  padding: 0.35rem 0 0.5rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+  font-stretch: 85%;
+  font-weight: 500;
+
+  &:focus,
   &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    outline: none;
   }
 
-  &.ng-touched.ng-invalid {
-    border-color: var(--danger);
+  &::placeholder {
+    color: var(--ink-muted);
+    opacity: 0.6;
   }
 }
 
-.field-error,
-.field-hint {
-  margin: 0.25rem 0 0;
-  font-size: 0.8rem;
+.string {
+  display: block;
+  height: var(--gauge, 2px);
+  background: var(--ink);
+  transform-origin: center;
 }
 
-.field-error {
-  color: var(--danger);
+.field:focus-within {
+  .string {
+    background: var(--signal);
+    animation: pluck 650ms cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+
+  .field-label b {
+    color: var(--signal);
+  }
 }
 
-.field-hint {
-  color: var(--text-muted);
+.field.is-invalid {
+  .string {
+    background: var(--alert);
+  }
+
+  .field-label b {
+    color: var(--alert);
+  }
 }
+
+@keyframes pluck {
+  0% {
+    transform: translateY(0);
+  }
+  12% {
+    transform: translateY(-3px);
+  }
+  24% {
+    transform: translateY(2.5px);
+  }
+  36% {
+    transform: translateY(-1.75px);
+  }
+  48% {
+    transform: translateY(1.25px);
+  }
+  60% {
+    transform: translateY(-0.75px);
+  }
+  72% {
+    transform: translateY(0.4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.field-note {
+  margin: 0;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.02em;
+
+  &.is-error {
+    color: var(--alert);
+  }
+}
+
+// ---- Server error ----
 
 .form-error {
-  margin: 1rem 0 0;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--danger-bg);
-  color: var(--danger);
-  font-size: 0.9rem;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--alert);
+  background: color-mix(in srgb, var(--alert) 10%, transparent);
+  color: var(--ink);
+  font-size: 0.95rem;
+
+  .mono {
+    color: var(--alert);
+    white-space: nowrap;
+    padding-top: 0.15rem;
+  }
 }
 
-button {
-  margin-top: 1.5rem;
+.btn {
+  margin-top: 0.5rem;
 }
 
-.auth-switch {
-  margin: 1.25rem 0 0;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--text-muted);
+.switch {
+  margin: 2.5rem 0 0;
+  max-width: 26rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+
+    &:hover {
+      color: var(--signal);
+    }
+  }
 }

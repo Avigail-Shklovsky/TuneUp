@@ -1,22 +1,53 @@
-<section class="home">
-  <h1>Hi, {{ user()?.displayName }}</h1>
-  <p class="tagline">Your musical taste, connected to how you learn to play.</p>
+<main class="cover">
+  <section class="hero">
+    <p class="mono hero-meta">
+      <span>Now playing</span>
+      <span>{{ today | date: 'd MMM y' }}</span>
+    </p>
+    <h1 class="display hero-title">Hey,<br /><span class="accent">{{ firstName() }}.</span></h1>
+    <p class="hero-lede">
+      This is where your listening and your playing meet. The first tracks are still being pressed. Here's the running order.
+    </p>
+  </section>
 
-  <div class="status-card">
-    <h2>System status</h2>
-
-    @if (health.isLoading()) {
-      <p class="status">Checking API…</p>
-    } @else if (health.error()) {
-      <p class="status status--down">API unreachable or unhealthy</p>
-      <button type="button" (click)="health.reload()">Retry</button>
-    } @else if (health.value(); as report) {
-      <p class="status" [class.status--up]="report.status === 'Healthy'">API: {{ report.status }}</p>
-      <ul class="checks">
-        @for (check of report.checks; track check.name) {
-          <li>{{ check.name }}: {{ check.status }} ({{ check.durationMs | number: '1.0-0' }} ms)</li>
+  <section class="back-cover">
+    <div class="tracklist">
+      <h2 class="mono section-label">Tracklist <span>Side A</span></h2>
+      <ol>
+        @for (track of tracks; track track.title; let i = $index) {
+          <li>
+            <span class="track-no mono">{{ i + 1 | number: '2.0-0' }}</span>
+            <span class="track-title">{{ track.title }}</span>
+            <span class="track-note">{{ track.note }}</span>
+            <span class="track-state mono">Soon</span>
+          </li>
         }
-      </ul>
-    }
-  </div>
-</section>
+      </ol>
+    </div>
+
+    <aside class="liner-notes">
+      <h2 class="mono section-label">Liner notes <span>System</span></h2>
+
+      @if (health.isLoading()) {
+        <p class="mono pending">Checking the signal…</p>
+      } @else if (health.error()) {
+        <p class="credit is-down">
+          <span>API</span><span class="leader"></span><span class="mono">No signal</span>
+        </p>
+        <button type="button" class="btn btn--ghost retry" (click)="health.reload()">
+          <span>Retry</span><span class="arrow" aria-hidden="true">↻</span>
+        </button>
+      } @else if (health.value(); as report) {
+        <p class="credit" [class.is-up]="report.status === 'Healthy'">
+          <span>API</span><span class="leader"></span><span class="mono">{{ report.status }}</span>
+        </p>
+        @for (check of report.checks; track check.name) {
+          <p class="credit" [class.is-up]="check.status === 'Healthy'">
+            <span>{{ check.name }}</span><span class="leader"></span>
+            <span class="mono">{{ check.durationMs | number: '1.0-0' }} ms · {{ check.status }}</span>
+          </p>
+        }
+      }
+    </aside>
+  </section>
+</main>

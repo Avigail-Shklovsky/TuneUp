@@ -1,9 +1,10 @@
 @if (auth.user(); as user) {
-  <header class="app-header">
-    <a routerLink="/" class="brand">TuneUp</a>
-    <div class="user-menu">
-      <span class="user-name">{{ user.displayName }}</span>
-      <button type="button" class="secondary" (click)="logout()">Sign out</button>
+  <header class="masthead">
+    <a routerLink="/" class="brand display">TuneUp</a>
+    <div class="session">
+      <span class="mono session-label">Session</span>
+      <span class="session-name">{{ user.displayName }}</span>
+      <button type="button" class="signout mono" (click)="logout()">Sign out <span aria-hidden="true">↗</span></button>
     </div>
   </header>
 }

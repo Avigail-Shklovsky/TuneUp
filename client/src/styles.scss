@@ -1,28 +1,34 @@
+// TuneUp visual language: a record sleeve on a bass fretboard.
+// Paper + ink, one loud cobalt accent, condensed display type, monospace liner-note metadata.
+
 :root {
   color-scheme: light dark;
 
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --text: #1f2328;
-  --text-muted: #59636e;
-  --border: #d1d9e0;
-  --accent: #6d28d9;
-  --accent-contrast: #ffffff;
-  --success: #1a7f37;
-  --danger: #cf222e;
-  --danger-bg: #ffebe9;
+  --paper: #efe9dd;
+  --paper-raised: #f6f1e7;
+  --ink: #15130f;
+  --ink-muted: #6b6458;
+  --rule: rgb(21 19 15 / 18%);
+  --signal: #1f3bff;
+  --on-signal: #f6f1e7;
+  --ok: #1e7b45;
+  --alert: #c7321c;
+  --grain-opacity: 0.07;
+
+  --font-sans: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
 
   @media (prefers-color-scheme: dark) {
-    --bg: #0d1117;
-    --surface: #151b23;
-    --text: #e6edf3;
-    --text-muted: #9198a1;
-    --border: #3d444d;
-    --accent: #a78bfa;
-    --accent-contrast: #0d1117;
-    --success: #3fb950;
-    --danger: #f85149;
-    --danger-bg: #3a1d1f;
+    --paper: #12110e;
+    --paper-raised: #1a1814;
+    --ink: #ece4d6;
+    --ink-muted: #8f8779;
+    --rule: rgb(236 228 214 / 16%);
+    --signal: #7084ff;
+    --on-signal: #12110e;
+    --ok: #57c785;
+    --alert: #ff6f52;
+    --grain-opacity: 0.05;
   }
 }
 
@@ -32,36 +38,128 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 1rem;
   line-height: 1.5;
-  background: var(--bg);
-  color: var(--text);
+  background-color: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+
+  // Paper grain: a faint noise layer so flat colour reads as printed stock.
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--on-signal);
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--signal);
+  }
 }
 
-button {
-  padding: 0.65rem 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  font: inherit;
-  font-weight: 600;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  cursor: pointer;
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
+// ---- Type ----
+
+// Liner-note metadata: small, monospaced, tracked-out caps.
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+// Poster type: condensed, heavy, tight.
+.display {
+  font-family: var(--font-sans);
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  // The condensed cut has a narrow space; open it up so words don't run together.
+  word-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+// ---- Buttons ----
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--signal);
+  border-radius: 0;
+  background: var(--signal);
+  color: var(--on-signal);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+
+  .arrow {
+    transition: transform 160ms ease;
   }
 
-  &.secondary {
+  &:hover:not(:disabled) .arrow {
+    transform: translateX(4px);
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  &--ghost {
     background: transparent;
-    color: var(--text);
-    border: 1px solid var(--border);
+    border-color: var(--ink);
+    color: var(--ink);
+
+    &:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

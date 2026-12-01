@@ -1,7 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { AuthLayout } from '../auth-layout/auth-layout';
 import { describeApiError } from '../../../core/http/api-error';
 
 // Keep in sync with AuthRules on the API (the API validates too; this is for instant feedback).
@@ -9,7 +10,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayout],
   templateUrl: './register.html',
   styleUrl: '../auth-page.scss',
 })

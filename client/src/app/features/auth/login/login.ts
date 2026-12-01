@@ -1,12 +1,13 @@
-import { Component, inject, input, signal } from '@angular/core';
+﻿import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { AuthLayout } from '../auth-layout/auth-layout';
 import { describeApiError, safeReturnUrl } from '../../../core/http/api-error';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayout],
   templateUrl: './login.html',
   styleUrl: '../auth-page.scss',
 })

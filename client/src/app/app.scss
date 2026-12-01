@@ -1,30 +1,53 @@
-.app-header {
+.masthead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1.5rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  gap: 1rem;
+  padding: 0.9rem clamp(1.25rem, 3vw, 2.75rem);
+  border-bottom: 2px solid var(--ink);
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.9rem;
   text-decoration: none;
-  color: var(--text);
+  color: var(--ink);
+
+  &:hover {
+    color: var(--signal);
+  }
 }
 
-.user-menu {
+.session {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.75rem;
 }
 
-.user-name {
-  color: var(--text-muted);
+.session-label {
+  color: var(--ink-muted);
 }
 
-.user-menu button {
-  padding: 0.4rem 0.8rem;
-  font-size: 0.9rem;
+.session-name {
+  font-weight: 600;
+  font-stretch: 85%;
+}
+
+.signout {
+  margin-left: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+@media (max-width: 560px) {
+  .session-label {
+    display: none;
+  }
 }

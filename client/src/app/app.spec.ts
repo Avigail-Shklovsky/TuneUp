@@ -20,6 +20,6 @@ describe('App', () => {
   it('should not show the header when signed out', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.app-header')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.masthead')).toBeNull();
   });
 });

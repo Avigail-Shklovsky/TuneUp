@@ -1,0 +1,16 @@
+<div class="staff">
+  @for (string of strings(); track string.name) {
+    <div class="string-row">
+      <span class="string-name">{{ string.name }}</span>
+      <div class="string" [style.--gauge.px]="string.gauge">
+        @for (note of string.notes; track note.at) {
+          <span class="fret" [style.left.%]="note.at" [style.animation-delay]="noteDelay(note)">{{ note.fret }}</span>
+        }
+      </div>
+    </div>
+  }
+  <div class="lane">
+    <span class="bar"></span>
+    <span class="playhead"></span>
+  </div>
+</div>
