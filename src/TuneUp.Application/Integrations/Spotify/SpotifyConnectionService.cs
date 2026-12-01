@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using TuneUp.Application.Common;
+using TuneUp.Application.Integrations.Sync;
 using TuneUp.Domain.Integrations;
 
 namespace TuneUp.Application.Integrations.Spotify;
@@ -10,7 +11,8 @@ public interface ISpotifyConnectionService
 {
     Result<string> CreateConnectTicket(Guid userId);
     Result<SpotifyAuthorizationStart> BeginAuthorization(string? ticket);
-    Task<Result<SpotifyStatusDto>> CompleteAuthorizationAsync(string? flowState, string? state, string? code, string? error, CancellationToken cancellationToken = default);
+    /// <summary>Stores the connection. Returns the TuneUp user id it was stored for.</summary>
+    Task<Result<Guid>> CompleteAuthorizationAsync(string? flowState, string? state, string? code, string? error, CancellationToken cancellationToken = default);
     Task<SpotifyStatusDto> GetStatusAsync(Guid userId, CancellationToken cancellationToken = default);
     Task DisconnectAsync(Guid userId, CancellationToken cancellationToken = default);
 }
@@ -28,6 +30,7 @@ public interface ISpotifyConnectionService
 public sealed class SpotifyConnectionService(
     ISpotifyAuthClient spotify,
     IExternalAccountRepository accounts,
+    ISyncRunRepository syncRuns,
     IDataSealer sealer,
     TimeProvider timeProvider) : ISpotifyConnectionService
 {
@@ -84,7 +87,7 @@ public sealed class SpotifyConnectionService(
         return new SpotifyAuthorizationStart(spotify.BuildAuthorizeUrl(state, codeChallenge), flowState);
     }
 
-    public async Task<Result<SpotifyStatusDto>> CompleteAuthorizationAsync(
+    public async Task<Result<Guid>> CompleteAuthorizationAsync(
         string? flowState, string? state, string? code, string? error, CancellationToken cancellationToken = default)
     {
         if (!spotify.IsConfigured)
@@ -138,15 +141,20 @@ public sealed class SpotifyConnectionService(
 
         await accounts.SaveChangesAsync(cancellationToken);
 
-        return ToStatus(account);
+        return flow.UserId;
     }
 
     public async Task<SpotifyStatusDto> GetStatusAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var account = await accounts.GetAsync(userId, MusicProvider.Spotify, cancellationToken);
-        return account is null
-            ? new SpotifyStatusDto(spotify.IsConfigured, false, null, null, null, null)
-            : ToStatus(account);
+        if (account is null)
+        {
+            return new SpotifyStatusDto(spotify.IsConfigured, false, null, null, null, null, null);
+        }
+
+        var lastSync = await syncRuns.GetLatestAsync(userId, MusicProvider.Spotify, cancellationToken);
+        return new SpotifyStatusDto(spotify.IsConfigured, true, account.ExternalUserId, account.ExternalDisplayName,
+            account.ConnectedAt, account.LastSyncAt, lastSync is null ? null : SyncRunDto.From(lastSync));
     }
 
     public async Task DisconnectAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -160,9 +168,6 @@ public sealed class SpotifyConnectionService(
         accounts.Remove(account);
         await accounts.SaveChangesAsync(cancellationToken);
     }
-
-    private SpotifyStatusDto ToStatus(ExternalAccount account) =>
-        new(spotify.IsConfigured, true, account.ExternalUserId, account.ExternalDisplayName, account.ConnectedAt, account.LastSyncAt);
 
     private static string RandomToken(int bytes) => Base64Url(RandomNumberGenerator.GetBytes(bytes));
 

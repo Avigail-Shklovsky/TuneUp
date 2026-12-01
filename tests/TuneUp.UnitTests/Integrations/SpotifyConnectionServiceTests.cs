@@ -20,7 +20,7 @@ public class SpotifyConnectionServiceTests
 
     public SpotifyConnectionServiceTests()
     {
-        _sut = new SpotifyConnectionService(_spotify, _accounts, _sealer, new FakeTimeProvider(Now));
+        _sut = new SpotifyConnectionService(_spotify, _accounts, new InMemorySyncRunRepository(), _sealer, new FakeTimeProvider(Now));
     }
 
     private SpotifyAuthorizationStart Begin() =>
@@ -87,9 +87,10 @@ public class SpotifyConnectionServiceTests
         var result = await _sut.CompleteAuthorizationAsync(start.FlowState, _spotify.LastState, "good-code", null);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal("Demo Bassist", result.Value.DisplayName);
+        Assert.Equal(_userId, result.Value);
         var account = Assert.Single(_accounts.Accounts);
         Assert.Equal(_userId, account.UserId);
+        Assert.Equal("Demo Bassist", account.ExternalDisplayName);
         Assert.Equal("spotify-user-1", account.ExternalUserId);
         Assert.Equal(Now.AddHours(1), account.TokenExpiresAt);
         // Stored encrypted, and decryptable only with the token purpose.

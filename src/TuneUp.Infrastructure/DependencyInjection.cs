@@ -5,7 +5,11 @@ using Microsoft.AspNetCore.DataProtection;
 using TuneUp.Application.Auth;
 using TuneUp.Application.Common;
 using TuneUp.Application.Integrations.Spotify;
+using TuneUp.Application.Integrations.Sync;
+using TuneUp.Application.Music;
 using TuneUp.Infrastructure.Auth;
+using TuneUp.Infrastructure.Background;
+using TuneUp.Infrastructure.Persistence.Music;
 using TuneUp.Infrastructure.Integrations.Spotify;
 using TuneUp.Infrastructure.Security;
 using TuneUp.Infrastructure.Persistence;
@@ -45,6 +49,18 @@ public static class DependencyInjection
         services.AddOptions<SpotifyOptions>().Bind(configuration.GetSection(SpotifyOptions.SectionName));
         services.AddHttpClient<ISpotifyAuthClient, SpotifyAuthClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
         services.AddScoped<IExternalAccountRepository, ExternalAccountRepository>();
+
+        // Reading the user's library: retries 429 / 5xx as Spotify asks.
+        services.AddTransient<SpotifyRetryHandler>();
+        services.AddHttpClient<ISpotifyApiClient, SpotifyApiClient>(client => client.Timeout = TimeSpan.FromSeconds(30))
+            .AddHttpMessageHandler<SpotifyRetryHandler>();
+
+        // Importing and storing music data.
+        services.AddScoped<IMusicLibraryWriter, MusicLibraryWriter>();
+        services.AddScoped<ISyncRunRepository, SyncRunRepository>();
+        services.AddSingleton<SyncQueue>();
+        services.AddSingleton<ISyncQueue>(sp => sp.GetRequiredService<SyncQueue>());
+        services.AddHostedService<SyncWorker>();
 
         return services;
     }

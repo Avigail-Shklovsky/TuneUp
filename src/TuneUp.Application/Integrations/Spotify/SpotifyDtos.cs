@@ -1,3 +1,5 @@
+using TuneUp.Application.Integrations.Sync;
+
 namespace TuneUp.Application.Integrations.Spotify;
 
 public sealed record SpotifyStatusDto(
@@ -6,7 +8,8 @@ public sealed record SpotifyStatusDto(
     string? SpotifyUserId,
     string? DisplayName,
     DateTimeOffset? ConnectedAt,
-    DateTimeOffset? LastSyncAt);
+    DateTimeOffset? LastSyncAt,
+    SyncRunDto? LastSync);
 
 /// <summary>
 /// Result of starting the OAuth flow: where to send the browser, and the sealed flow state

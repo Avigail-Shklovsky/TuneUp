@@ -131,6 +131,29 @@
   }
 }
 
+.sync-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+.sync-failed {
+  color: var(--alert);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+// A static "recording" dot while the import runs. Deliberately not animated: no looping motion on the page.
+.sync-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
 .btn--small {
   padding: 0.55rem 0.8rem;
   gap: 1rem;

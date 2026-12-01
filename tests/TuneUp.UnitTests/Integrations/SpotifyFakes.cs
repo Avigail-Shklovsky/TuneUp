@@ -1,4 +1,5 @@
 using TuneUp.Application.Integrations.Spotify;
+using TuneUp.Application.Integrations.Sync;
 using TuneUp.Domain.Integrations;
 
 namespace TuneUp.UnitTests.Integrations;
@@ -33,6 +34,35 @@ internal sealed class FakeSpotifyAuthClient : ISpotifyAuthClient
 
     public Task<SpotifyProfile?> GetProfileAsync(string accessToken, CancellationToken cancellationToken = default) =>
         Task.FromResult(Profile);
+
+    /// <summary>Null simulates Spotify refusing the refresh (user revoked access).</summary>
+    public SpotifyTokens? RefreshResult { get; set; } = new("access-new", null, TimeSpan.FromHours(1), "user-top-read");
+
+    public int RefreshCalls { get; private set; }
+
+    public Task<SpotifyTokens?> RefreshAsync(string refreshToken, CancellationToken cancellationToken = default)
+    {
+        RefreshCalls++;
+        return Task.FromResult(RefreshResult);
+    }
+}
+
+internal sealed class InMemorySyncRunRepository : ISyncRunRepository
+{
+    public List<SyncRun> Runs { get; } = [];
+
+    public Task<SyncRun?> GetAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Runs.FirstOrDefault(r => r.Id == id));
+
+    public Task<SyncRun?> GetLatestAsync(Guid userId, MusicProvider provider, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Runs.Where(r => r.UserId == userId && r.Provider == provider).MaxBy(r => r.RequestedAt));
+
+    public void Add(SyncRun run) => Runs.Add(run);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public Task<int> FailUnfinishedAsync(string error, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        Task.FromResult(0);
 }
 
 internal sealed class InMemoryExternalAccountRepository : IExternalAccountRepository

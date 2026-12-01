@@ -34,17 +34,20 @@ public sealed class SpotifyAuthClient(
         return $"{new Uri(_options.AccountsBaseUrl, "authorize")}?{queryString}";
     }
 
-    public async Task<SpotifyTokens?> ExchangeCodeAsync(string code, string codeVerifier, CancellationToken cancellationToken = default)
+    public Task<SpotifyTokens?> ExchangeCodeAsync(string code, string codeVerifier, CancellationToken cancellationToken = default) =>
+        RequestTokensAsync(new Dictionary<string, string>
+        {
+            ["grant_type"] = "authorization_code",
+            ["code"] = code,
+            ["redirect_uri"] = _options.RedirectUri!,
+            ["code_verifier"] = codeVerifier,
+        }, cancellationToken);
+
+    private async Task<SpotifyTokens?> RequestTokensAsync(Dictionary<string, string> form, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_options.AccountsBaseUrl, "api/token"))
         {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["grant_type"] = "authorization_code",
-                ["code"] = code,
-                ["redirect_uri"] = _options.RedirectUri!,
-                ["code_verifier"] = codeVerifier,
-            }),
+            Content = new FormUrlEncodedContent(form),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Basic",
             Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_options.ClientId}:{_options.ClientSecret}")));
@@ -53,8 +56,8 @@ public sealed class SpotifyAuthClient(
         if (!response.IsSuccessStatusCode)
         {
             // The body has an error code ("invalid_grant"...) but never tokens, so it's safe to log.
-            logger.LogWarning("Spotify token exchange failed: {Status} {Body}",
-                (int)response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken));
+            logger.LogWarning("Spotify token request ({GrantType}) failed: {Status} {Body}",
+                form["grant_type"], (int)response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken));
             return null;
         }
 
@@ -63,6 +66,13 @@ public sealed class SpotifyAuthClient(
             ? null
             : new SpotifyTokens(body.AccessToken, body.RefreshToken, TimeSpan.FromSeconds(body.ExpiresIn), body.Scope ?? string.Empty);
     }
+
+    public Task<SpotifyTokens?> RefreshAsync(string refreshToken, CancellationToken cancellationToken = default) =>
+        RequestTokensAsync(new Dictionary<string, string>
+        {
+            ["grant_type"] = "refresh_token",
+            ["refresh_token"] = refreshToken,
+        }, cancellationToken);
 
     public async Task<SpotifyProfile?> GetProfileAsync(string accessToken, CancellationToken cancellationToken = default)
     {

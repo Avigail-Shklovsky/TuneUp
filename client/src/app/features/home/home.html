@@ -26,9 +26,27 @@
           <span class="track-title">Connect Spotify</span>
           @if (spotifyStatus.value(); as status) {
             @if (status.connected) {
-              <span class="track-note">Connected as <b>{{ status.displayName ?? status.spotifyUserId }}</b></span>
+              <span class="track-note">
+                Connected as <b>{{ status.displayName ?? status.spotifyUserId }}</b>
+                <span class="sync-line mono">
+                  @if (syncing()) {
+                    <span class="sync-pulse" aria-hidden="true"></span>Importing your library…
+                  } @else if (lastSync(); as run) {
+                    @if (run.status === 'Failed') {
+                      <span class="sync-failed">Last sync failed: {{ run.error }}</span>
+                    } @else {
+                      {{ run.trackCount }} tracks · {{ run.artistCount }} artists · {{ run.playlistCount }} playlists
+                      · synced {{ run.completedAt | date: 'd MMM, HH:mm' }}
+                    }
+                  } @else {
+                    Not synced yet
+                  }
+                </span>
+              </span>
               <span class="track-state">
-                <span class="mono stamp-ok">Connected</span>
+                <button type="button" class="btn btn--small btn--ghost" (click)="syncNow()" [disabled]="busy() || syncing()">
+                  <span>{{ syncing() ? 'Syncing' : 'Sync now' }}</span><span class="arrow" aria-hidden="true">↻</span>
+                </button>
                 <button type="button" class="link-btn mono" (click)="disconnectSpotify()" [disabled]="busy()">Disconnect</button>
               </span>
             } @else if (!status.configured) {

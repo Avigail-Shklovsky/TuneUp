@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using TuneUp.Api.Common;
 using TuneUp.Api.Integrations;
 using TuneUp.Application.Integrations.Spotify;
+using TuneUp.Application.Integrations.Sync;
 using TuneUp.Infrastructure.Integrations.Spotify;
 
 namespace TuneUp.Api.Controllers;
@@ -18,6 +19,7 @@ namespace TuneUp.Api.Controllers;
 [Route("api/integrations/spotify")]
 public class SpotifyController(
     ISpotifyConnectionService spotify,
+    ISpotifySyncService sync,
     IOptions<SpotifyOptions> spotifyOptions,
     IOptions<ClientOptions> clientOptions) : ApiControllerBase
 {
@@ -69,7 +71,27 @@ public class SpotifyController(
         var result = await spotify.CompleteAuthorizationAsync(SpotifyFlowCookie.Read(Request), state, code, error, cancellationToken);
         SpotifyFlowCookie.Clear(Response);
 
-        return result.IsSuccess ? RedirectToClient(error: null) : RedirectToClient(error: result.Error!.Code);
+        if (!result.IsSuccess)
+        {
+            return RedirectToClient(error: result.Error!.Code);
+        }
+
+        // First import right away, in the background; the user lands back in the app while it runs.
+        // If a sync is somehow already running, that's fine: it'll produce the same data.
+        await sync.RequestSyncAsync(result.Value, cancellationToken);
+        return RedirectToClient(error: null);
+    }
+
+    /// <summary>Queues an import of the user's Spotify data. Poll /status to follow it.</summary>
+    [Authorize]
+    [HttpPost("sync")]
+    [ProducesResponseType<SyncRunDto>(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Sync(CancellationToken cancellationToken)
+    {
+        var result = await sync.RequestSyncAsync(CurrentUserId, cancellationToken);
+        return result.IsSuccess ? Accepted(result.Value) : ToProblem(result.Error!);
     }
 
     [Authorize]

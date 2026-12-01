@@ -31,7 +31,9 @@ public class SpotifyEndpointTests : IClassFixture<TuneUpApiFactory>
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<ISpotifyAuthClient>();
-                services.AddSingleton<ISpotifyAuthClient, FakeSpotify>();
+                services.AddSingleton<ISpotifyAuthClient, FakeSpotifyAuth>();
+                services.RemoveAll<ISpotifyApiClient>();
+                services.AddSingleton<ISpotifyApiClient, FakeSpotifyApi>();
             });
         });
     }
@@ -176,20 +178,4 @@ public class SpotifyEndpointTests : IClassFixture<TuneUpApiFactory>
     }
 
     private sealed record SpotifyLink(string Url);
-
-    private sealed class FakeSpotify : ISpotifyAuthClient
-    {
-        public bool IsConfigured => true;
-
-        public string BuildAuthorizeUrl(string state, string codeChallenge) =>
-            $"https://accounts.example/authorize?state={state}&code_challenge={codeChallenge}";
-
-        public Task<SpotifyTokens?> ExchangeCodeAsync(string code, string codeVerifier, CancellationToken cancellationToken = default) =>
-            Task.FromResult(code == "good-code"
-                ? new SpotifyTokens("access", "refresh", TimeSpan.FromHours(1), "user-top-read")
-                : null);
-
-        public Task<SpotifyProfile?> GetProfileAsync(string accessToken, CancellationToken cancellationToken = default) =>
-            Task.FromResult<SpotifyProfile?>(new("spotify-user-1", "Demo Bassist"));
-    }
 }

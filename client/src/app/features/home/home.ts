@@ -1,10 +1,10 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { HealthService } from '../../core/health/health.service';
 import { describeApiError } from '../../core/http/api-error';
-import { describeSpotifyResult, SpotifyService } from '../../core/spotify/spotify.service';
+import { describeSpotifyResult, isSyncActive, SpotifyService } from '../../core/spotify/spotify.service';
 
 interface Track {
   title: string;
@@ -34,6 +34,23 @@ export class Home implements OnInit {
   protected readonly notice = signal<{ text: string; isError: boolean } | null>(null);
   protected readonly busy = signal(false);
 
+  protected readonly lastSync = computed(() => this.spotifyStatus.value()?.lastSync ?? null);
+  protected readonly syncing = computed(() => isSyncActive(this.lastSync()));
+
+  constructor() {
+    // While a sync runs in the background, check its status every 1.5 s. Stops by itself when it finishes.
+    // The effect must depend on each *response* (lastSync is a new object every time), not just on "syncing":
+    // "syncing" stays true across polls, so depending on it alone would schedule only one check.
+    effect((onCleanup) => {
+      const run = this.lastSync();
+      if (!isSyncActive(run) || this.spotifyStatus.isLoading()) {
+        return;
+      }
+      const timer = setTimeout(() => this.spotifyStatus.reload(), 1500);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
   // What's coming next after Spotify, written as the album's tracklist (see the roadmap in README.md).
   protected readonly tracks: Track[] = [
     { title: 'Your music profile', note: 'Genres, artists and the shape of your taste' },
@@ -55,6 +72,20 @@ export class Home implements OnInit {
     this.busy.set(true);
     this.spotifyService.connect().subscribe({
       next: ({ url }) => window.location.assign(url),
+      error: (error) => {
+        this.notice.set({ text: describeApiError(error), isError: true });
+        this.busy.set(false);
+      },
+    });
+  }
+
+  protected syncNow(): void {
+    this.busy.set(true);
+    this.spotifyService.sync().subscribe({
+      next: () => {
+        this.spotifyStatus.reload();
+        this.busy.set(false);
+      },
       error: (error) => {
         this.notice.set({ text: describeApiError(error), isError: true });
         this.busy.set(false);
