@@ -31,12 +31,23 @@ references Spotify or the database directly.
 
 ## Running locally
 
+The development connection string (`src/TuneUp.Api/appsettings.Development.json`)
+points to a local SQL Server instance with Windows authentication and a database named `TuneUp`.
+
 ```bash
-dotnet build
-dotnet run --project src/TuneUp.Api
+dotnet tool restore
+dotnet ef database update --project src/TuneUp.Infrastructure --startup-project src/TuneUp.Api
+dotnet run --project src/TuneUp.Api --launch-profile http
 ```
 
-The API listens on `http://localhost:5051` (HTTP profile).
+The API listens on `http://localhost:5051`.
+Check it with `GET http://localhost:5051/api/health`, which also verifies the database connection.
+
+### Adding a migration
+
+```bash
+dotnet ef migrations add <Name> --project src/TuneUp.Infrastructure --startup-project src/TuneUp.Api --output-dir Persistence/Migrations
+```
 
 ## Roadmap
 
