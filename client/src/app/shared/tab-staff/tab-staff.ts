@@ -21,12 +21,12 @@ const DEFAULT_RIFF: TabString[] = [
   { name: 'E', gauge: 3, notes: [{ at: 4, fret: '0' }, { at: 10, fret: '0' }, { at: 16, fret: '3' }] },
 ];
 
-/** Durations shared with the SCSS: the playhead sweeps for SWEEP_SECONDS, then rests until the cycle restarts. */
+/** Durations shared with the SCSS: the playhead sweeps once for SWEEP_SECONDS, then fades out. It does not loop. */
 const CYCLE_SECONDS = 6;
 const SWEEP_SECONDS = 4;
 
 /**
- * Bass tablature drawn in HTML: four strings, fret numbers, and a playhead that "plays" the line.
+ * Bass tablature drawn in HTML: four strings, fret numbers, and a playhead that "plays" the line once on load.
  * Decorative only (aria-hidden).
  */
 @Component({

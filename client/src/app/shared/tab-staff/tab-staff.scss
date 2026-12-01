@@ -41,8 +41,8 @@
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
-  // No fill-mode: a note stays plain ink until the playhead reaches it.
-  animation: hit var(--cycle) ease-out infinite;
+  // Plays once on load. No fill-mode: a note stays plain ink until the playhead reaches it.
+  animation: hit var(--cycle) ease-out 1;
 }
 
 // Overlay covering just the string area (right of the string names).
@@ -69,10 +69,12 @@
   left: 0;
   width: 2px;
   background: var(--signal);
-  animation: sweep var(--cycle) linear infinite;
+  opacity: 0;
+  // A single pass when the page loads, then it's gone: no looping motion competing with the form.
+  animation: sweep var(--cycle) linear 1;
 }
 
-// Sweep for the first 4s of the 6s cycle (SWEEP_SECONDS / CYCLE_SECONDS in tab-staff.ts), then rest.
+// Sweep for the first 4s of the 6s timeline (SWEEP_SECONDS / CYCLE_SECONDS in tab-staff.ts), then fade out.
 @keyframes sweep {
   0% {
     left: 0;
