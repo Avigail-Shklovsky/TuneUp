@@ -1,0 +1,22 @@
+<section class="home">
+  <h1>TuneUp</h1>
+  <p class="tagline">Your musical taste, connected to how you learn to play.</p>
+
+  <div class="status-card">
+    <h2>System status</h2>
+
+    @if (health.isLoading()) {
+      <p class="status">Checking API…</p>
+    } @else if (health.error()) {
+      <p class="status status--down">API unreachable or unhealthy</p>
+      <button type="button" (click)="health.reload()">Retry</button>
+    } @else if (health.value(); as report) {
+      <p class="status" [class.status--up]="report.status === 'Healthy'">API: {{ report.status }}</p>
+      <ul class="checks">
+        @for (check of report.checks; track check.name) {
+          <li>{{ check.name }}: {{ check.status }} ({{ check.durationMs | number: '1.0-0' }} ms)</li>
+        }
+      </ul>
+    }
+  </div>
+</section>

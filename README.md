@@ -6,7 +6,7 @@ and matches songs to your level and goals as a bass player.
 ## Tech stack
 
 - **Backend:** ASP.NET Core Web API (.NET 10), Entity Framework Core
-- **Frontend:** Angular (coming soon)
+- **Frontend:** Angular 22 (`client/`)
 - **Database:** SQL Server
 
 ## Solution structure
@@ -42,6 +42,17 @@ dotnet run --project src/TuneUp.Api --launch-profile http
 
 The API listens on `http://localhost:5051`.
 Check it with `GET http://localhost:5051/api/health`, which also verifies the database connection.
+
+### Client
+
+```bash
+cd client
+npm install
+npm start
+```
+
+Open `http://localhost:4200`. During development, requests to `/api` are proxied
+to the API on port 5051 (`client/proxy.conf.json`), so the API must be running too.
 
 ### Adding a migration
 

@@ -1,0 +1,44 @@
+.home {
+  max-width: 40rem;
+  margin: 4rem auto;
+  padding: 0 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.5rem;
+}
+
+.tagline {
+  margin: 0.5rem 0 2rem;
+  color: #555;
+}
+
+.status-card {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 0.75rem;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+  }
+}
+
+.status {
+  font-weight: 600;
+
+  &--up {
+    color: #1a7f37;
+  }
+
+  &--down {
+    color: #cf222e;
+  }
+}
+
+.checks {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: #555;
+}
